@@ -1,4 +1,5 @@
 #include "parser.h"
+#include <math.h>
 #include <string.h>
 #include <stdbool.h>
 #include <stdlib.h>
@@ -29,7 +30,7 @@ enum token_kind get_single_char_kind(char * head, char *c) {
         } else if(prev_kind >= rPar && prev_kind <= num)
             token = res;
     } else if(*c == '^')
-        token = exp;
+        token = powr;
     else if(*c == '(')
         token = lPar;
     else if(*c == ')')
@@ -74,6 +75,17 @@ pToken tokener_string(char * string) {
             }
             temp->content[i] = '\0';
             p = q;
+            if(strcmp(temp->content, "Sin") == 0 || 
+                strcmp(temp->content, "sin") == 0 ||
+                strcmp(temp->content, "Sen") == 0 || 
+                strcmp(temp->content, "sen") == 0)
+                initial_token = sin_;
+            if(strcmp(temp->content, "Cos") == 0 || 
+                strcmp(temp->content, "cos") == 0)
+                initial_token = cos_;
+            if(strcmp(temp->content, "Tan") == 0 || 
+                strcmp(temp->content, "tan") == 0)
+                initial_token = tan_;
         }
         else {
             temp->content = malloc(2);
@@ -186,17 +198,17 @@ char * token_kind_to_string(enum token_kind kind) {
         case num:
             strcpy(string_kind, "num");
             break;
-        case exp:
-            strcpy(string_kind, "exp");
+        case powr:
+            strcpy(string_kind, "powr");
             break;
-        case sin:
-            strcpy(string_kind, "sin");
+        case sin_:
+            strcpy(string_kind, "sin_");
             break;
-        case cos:
-            strcpy(string_kind, "cos");
+        case cos_:
+            strcpy(string_kind, "cos_");
             break;
-        case tan:
-            strcpy(string_kind, "tan");
+        case tan_:
+            strcpy(string_kind, "tan_");
             break;
         case lPar:
             strcpy(string_kind, "lPar");
@@ -348,7 +360,7 @@ void syntax_checker_lPar(pToken token) {
         }
     }
     if(token->next){
-        if(token->next->kind >= mult && token->next->kind <= exp){
+        if(token->next->kind >= mult && token->next->kind <= powr){
             if(!set_token_status(token, missing_left_operand))
                 printf("\nError agregando error \"missing_left_operand\"\n");
         }
@@ -361,10 +373,10 @@ void syntax_checker_rPar(pToken token) {
             printf("\nError agregando status \"missing_left_parenthesis\"\n");
     }
     if(token->next){
-        if(token->next->kind >= sin && token->next->kind <= num) {
+        if(token->next->kind >= sin_ && token->next->kind <= num) {
             if(!set_token_status(token, missing_infix_operator))
                 printf("\nError agregando status \"missing_infix_operator\"\n");
-    }
+        }
     }
 }
 
@@ -400,20 +412,20 @@ void syntax_checker(pToken head) {
                     if(!set_token_status(pList, missing_infix_operator))
                         printf("\nError agregando error \"missing_infix_operator\"\n");
             }
-        } else if(pList->kind >= mult && pList->kind <= exp) {
+        } else if(pList->kind >= mult && pList->kind <= powr) {
             if(pList == head) {
                 if(!set_token_status(pList, missing_left_operand))
                     printf("\nError agregando error \"missing_left_operand\"\n");
             }
             if(pList->next){
-                if(pList->next->kind >= mult && pList->next->kind <= exp)
+                if(pList->next->kind >= mult && pList->next->kind <= powr)
                     if(!set_token_status(pList, missing_right_operand))
                         printf("\nError agregando error \"missing_right_operand\"\n");
             } else {
                 if(!set_token_status(pList, missing_right_operand))
                     printf("\nError agregando error \"missing_right_operand\"\n");
             }
-        } else if(pList->kind >= sin && pList->kind <= tan) {
+        } else if(pList->kind >= sin_ && pList->kind <= tan_) {
             if(pList->next->kind != lPar)
                 if(!set_token_status(pList, missing_left_parenthesis))
                         printf("\nError agregando error \"missing_left_parenthesis\"\n");
@@ -480,12 +492,24 @@ pArbol parse_exp(pToken * pList) {
 }
 
 pArbol parse_term(pToken * pList) {
-    pArbol left = parse_fact(pList);
-
-    while (*pList != NULL && ((*pList)->kind == mult || (*pList)->kind == divs || (*pList)->kind == exp)) {
+    pArbol left = parse_power(pList);
+    
+    while (*pList != NULL && ((*pList)->kind == mult || (*pList)->kind == divs)) {
         pToken operator = *pList;
         *pList = operator->next;
-        pArbol right = parse_fact(pList);
+        pArbol right = parse_power(pList);
+        left = new_node(*operator, left, right);
+    }
+    return left;
+}
+
+pArbol parse_power(pToken * pList) {
+    pArbol left = parse_fact(pList);
+
+    if(*pList != NULL && (*pList)->kind == powr) {
+        pToken operator = *pList;
+        *pList = operator->next;
+        pArbol right = parse_power(pList);
         left = new_node(*operator, left, right);
     }
     return left;
@@ -553,6 +577,9 @@ double eval_parse_tree(pArbol tree, Variable vars[], int vars_q) {
             break;
         case neg:
             val = -1.0*left_val;
+            break;
+        case powr:
+            val = pow(left_val, right_val);
             break;
         case num:
             val = strtod(tree->token.content, &stop);

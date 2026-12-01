@@ -7,13 +7,13 @@ enum token_kind {
     divs,
     sum,
     res,
-    exp,
+    powr,
     neg,
     lPar,
     rPar,
-    sin,
-    cos,
-    tan,
+    sin_,
+    cos_,
+    tan_,
     var,
     num,
     eof_,
@@ -81,6 +81,7 @@ char * error_msg_generator(pToken);
 char * token_kind_to_string(enum token_kind);
 
 pArbol parse_exp(pToken *);
+pArbol parse_power(pToken *);
 pArbol parse_term(pToken *);
 pArbol parse_fact(pToken *);
 
