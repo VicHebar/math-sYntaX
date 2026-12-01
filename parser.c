@@ -533,6 +533,12 @@ pArbol parse_fact(pToken * pList) {
         *pList = (*pList)->next;
         return exp;
     }
+    if(token->kind >= sin_ && token->kind <= tan_) {
+        *pList = token->next->next;
+        pArbol exp = parse_exp(pList);
+        *pList = (*pList)->next;
+        return new_node(*token, exp, NULL);
+    }
     return NULL;
 }
 
@@ -540,7 +546,7 @@ void print_parse_tree(pArbol tree) {
     if(!tree) return;
     if(tree->token.kind != num && tree->token.kind != var)
         putchar('(');
-    if(tree->token.kind != neg) {
+    if(tree->token.kind != neg && !(tree->token.kind>= sin_ && tree->token.kind<=tan_)) {
         print_parse_tree(tree->left);
         printf("%s", tree->token.content);
         print_parse_tree(tree->right);
@@ -580,6 +586,15 @@ double eval_parse_tree(pArbol tree, Variable vars[], int vars_q) {
             break;
         case powr:
             val = pow(left_val, right_val);
+            break;
+        case sin_:
+            val = sin(left_val);
+            break;
+        case cos_:
+            val = cos(left_val);
+            break;
+        case tan_:
+            val = tan(left_val);
             break;
         case num:
             val = strtod(tree->token.content, &stop);

@@ -41,13 +41,13 @@ int main(int argc, char * argv[]) {
     tokens = head;
     syntax_checker(head);
     // print_list_token(head);
-    print_list_status_msgs(head);
+    // print_list_status_msgs(head);
     tree = parse_exp(&tokens);
     print_parse_tree(tree);
     
 
-    // double result = eval_parse_tree(tree, vars, (argc-2)/2);
-    // printf("\n%s = %.2f", argv[1], result);
+    double result = eval_parse_tree(tree, vars, (argc-2)/2);
+    printf("\n%s = %.2f", argv[1], result);
     destroy_list_token(head);
     return 0;
 }
