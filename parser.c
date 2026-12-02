@@ -86,6 +86,12 @@ pToken tokener_string(char * string) {
             if(strcmp(temp->content, "Tan") == 0 || 
                 strcmp(temp->content, "tan") == 0)
                 initial_token = tan_;
+            if(strcmp(temp->content, "pi") == 0 ||
+                strcmp(temp->content, "Pi") == 0 ||
+                strcmp(temp->content, "PI") == 0)
+                initial_token = constant_PI;
+            if(strcmp(temp->content, "e") == 0)
+                initial_token = constant_e;
         }
         else {
             temp->content = malloc(2);
@@ -215,6 +221,12 @@ char * token_kind_to_string(enum token_kind kind) {
             break;
         case rPar:
             strcpy(string_kind, "rPar");
+            break;
+        case constant_PI:
+            strcpy(string_kind, "constant_PI");
+            break;
+        case constant_e:
+            strcpy(string_kind, "constant_e");
             break;
         case eof_:
             strcpy(string_kind, "eof_");
@@ -406,7 +418,7 @@ void syntax_checker(pToken head) {
                     if(!set_token_status(pList, missing_infix_operator))
                         printf("\nError agregando error \"missing_infix_operator\"\n");
             }
-        } else if(pList->kind == var) {
+        } else if(pList->kind == var || pList->kind == constant_PI || pList->kind == constant_e) {
             if(pList->next) {
                 if(pList->next->kind >= lPar && pList->next->kind <= num)
                     if(!set_token_status(pList, missing_infix_operator))
@@ -523,7 +535,7 @@ pArbol parse_fact(pToken * pList) {
         pArbol operand = parse_power(pList);
         return new_node(*token, operand, NULL);
     }
-    if(token->kind == num || token->kind == var) {
+    if(token->kind >= var && token->kind <= constant_e) {
         *pList = token->next;
         return new_node(*token, NULL, NULL);
     }
@@ -601,7 +613,7 @@ double eval_parse_tree(pArbol tree, Variable vars[], int vars_q) {
             break;
         case var:
             if(vars == NULL || vars_q == 0) {
-                val = 0.0;
+                val = 1.0;
                 break;
             }
             while (var_i < vars_q) {
@@ -612,7 +624,13 @@ double eval_parse_tree(pArbol tree, Variable vars[], int vars_q) {
                 var_i++;
             }
             if(var_i == vars_q)
-                val = 0;
+                val = 1;
+            break;
+        case constant_PI:
+            val = acos(-1.0);
+            break;
+        case constant_e:
+            val = exp(1.0);
             break;
         default:
             val = 0.0;

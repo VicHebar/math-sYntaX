@@ -16,6 +16,8 @@ enum token_kind {
     tan_,
     var,
     num,
+    constant_PI,
+    constant_e,
     eof_,
     error_,
     null_token
