@@ -520,7 +520,7 @@ pArbol parse_fact(pToken * pList) {
     if(token == NULL) return NULL;
     if(token->kind == neg) {
         *pList = token->next;
-        pArbol operand = parse_fact(pList);
+        pArbol operand = parse_power(pList);
         return new_node(*token, operand, NULL);
     }
     if(token->kind == num || token->kind == var) {
