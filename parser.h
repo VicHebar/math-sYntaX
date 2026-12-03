@@ -2,6 +2,12 @@
 #include <stdio.h>
 #include <stdbool.h>
 
+typedef enum {
+    expr,
+    def_func,
+    assign
+} node_type;
+
 enum token_kind {
     mult,
     divs,
