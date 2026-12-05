@@ -1,23 +1,26 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -g -fPIE
-LDFLAGS = -pie
-
-TARGET = math-sYntX.exe
-SRCS = exp.c parser.c
-OBJS = $(SRCS:.c=.o)
+CC      = gcc
+CFLAGS  = -Wall -Wextra -g -std=c11 -Ilib -MMD -MP
+LDFLAGS =
+TARGET  = math-sYntX.exe
+SRCS    = src/exp.c src/parser.c src/ast.c
+OBJS    = $(SRCS:src/%.c=build/%.o)
+DEPS    = $(OBJS:.o=.d)
 
 .PHONY: all clean
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(TARGET) $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $^
 
-%.o: %.c %.h
+build/%.o: src/%.c | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
-math-sYntX.o: exp.c
-	$(CC) $(CFLAGS) -c $< -o $@
+build:
+	if not exist build mkdir build
+
+-include $(DEPS)
 
 clean:
-	del /Q /F $(OBJS) $(TARGET) 2>nul
+	del /Q /F $(subst /,\,$(OBJS)) $(TARGET) 2>nul
+	rmdir /S /Q build 2>nul
