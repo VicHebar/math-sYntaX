@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdbool.h>
+
 typedef enum {
     mult,
     divs,
@@ -51,6 +53,16 @@ typedef struct Token {
 
 typedef Token * pToken;
 
+//------------ LIST HANDLING FUNCTIONS ---------------
 pToken init_new_token_list();
 pToken new_token_list(Token);
 int add_token(pToken *, pToken);
+void destroy_list_token(pToken);
+void free_token_mem(pToken);
+
+// ----------- TOKEN HANDLING FUNCTIONS ---------------
+int cpy_token(Token *, Token);
+int add_token_status(pToken, tokenStatusMsg);
+bool is_tokenStatusMsg_in_token(Token, tokenStatusMsg);
+char * tokenType_to_string(tokenType);
+char * tokenStatusMsg_to_string(tokenStatusMsg);
