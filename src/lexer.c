@@ -220,4 +220,119 @@ char * tokenStatusMsg_to_string(tokenStatusMsg status) {
     return msg;
 }
 
+tokenType get_tokenType_no_context(char c) {
+    tokenType token = null_token;
+    if(c >= 48 && c <= 57)
+        token = num;
+    else if(c == '.')
+        token = num;
+    else if((c >= 97 && c <= 122) || (c >= 65 && c <= 90) || c == 95) 
+        token = var;
+    else if(c == '*')
+        token = mult;
+    else if(c == '/')
+        token = divs;
+    else if(c == '+')
+        token = sum;
+    else if(c == '-')
+        token = res;
+    else if(c == '^')
+        token = powr;
+    else if(c == '(')
+        token = lPar;
+    else if(c == ')')
+        token = rPar;
+    else if(c == '=')
+        token = assign;
+    else if(c == '\0')
+        token = eof_;
+    else
+        token = error_;
+    return token;
+}
 
+pToken token_string(char * string) {
+    tokenType initial_token = null_token;
+    pToken list_token = NULL;
+    char * p = string;
+    while(*p) {
+        initial_token = get_tokenType_no_context(*p);
+        if(initial_token == error_) {
+            printf("Error al parsear la expresion %s, "
+                "en el caracter: %c", string, *p);
+            if(list_token != NULL)
+                destroy_list_token(list_token);
+            return NULL;
+        }
+        pToken temp;
+        char * q = p;
+        size_t size;
+        size_t i = 0;
+        if(initial_token == num || initial_token == var) {
+            while(get_tokenType_no_context(*q) == initial_token) {
+                size++;
+                q++;
+            }
+            temp->content = malloc(size + 1);
+            q = p;
+            while(i < size) {
+                temp->content[i] = *q;
+                i++;
+                q++;
+            }
+            temp->content[i] = '\0';
+            tokenType func_call = catch_funCall_funDef_var_num(temp->content, string, *p);
+            initial_token = func_call != null_token ? 
+                func_call : initial_token;
+            q = p;
+            
+        } else {
+            temp->content = malloc(2);
+            temp->content[0] = *q;
+            temp->content[1] = '\0';
+            p++;
+        }
+        temp->type = initial_token;
+        if(add_token(&list_token, temp) == 0){
+            printf("Error agregando nuevo token");
+            if(list_token != NULL)
+                destroy_list_token(list_token);
+            return NULL;
+        }
+    }
+    return list_token;
+}
+
+tokenType catch_funCall_funDef_var_num(char * func_var, char * full_string, char start_point) {
+    tokenType token = null_token;
+    bool is_there_num = false;
+    if(strcmp(func_var, "Sin") == 0 || 
+        strcmp(func_var, "sin") == 0 ||
+        strcmp(func_var, "Sen") == 0 || 
+        strcmp(func_var, "sen") == 0)
+        token = sin_;
+    if(strcmp(func_var, "Cos") == 0 || 
+        strcmp(func_var, "cos") == 0)
+        token = cos_;
+    if(strcmp(func_var, "Tan") == 0 || 
+        strcmp(func_var, "tan") == 0)
+        token = tan_;
+    if(strcmp(func_var, "Asin") == 0 || 
+        strcmp(func_var, "asin") == 0 ||
+        strcmp(func_var, "Asen") == 0 || 
+        strcmp(func_var, "asen") == 0)
+        token = asin_;
+    if(strcmp(func_var, "Acos") == 0 || 
+        strcmp(func_var, "acos") == 0)
+        token = acos_;
+    if(strcmp(func_var, "Atan") == 0 || 
+        strcmp(func_var, "atan") == 0)
+        token = atan_;
+    if(strcmp(func_var, "pi") == 0 ||
+        strcmp(func_var, "Pi") == 0 ||
+        strcmp(func_var, "PI") == 0)
+        token = constant_PI;
+    if(strcmp(func_var, "e") == 0)
+        token = constant_e;
+    return token;
+}

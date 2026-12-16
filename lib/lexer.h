@@ -60,9 +60,12 @@ int add_token(pToken *, pToken);
 void destroy_list_token(pToken);
 void free_token_mem(pToken);
 
-// ----------- TOKEN HANDLING FUNCTIONS ---------------
+// ----------- TOKEN HANDLING FUNCTIONS --------------
+tokenType get_tokenType_no_context(char);
+pToken token_string(char *);
 int cpy_token(Token *, Token);
 int add_token_status(pToken, tokenStatusMsg);
 bool is_tokenStatusMsg_in_token(Token, tokenStatusMsg);
+tokenType catch_funCall_funDef_var_num(char *, char *, char);
 char * tokenType_to_string(tokenType);
 char * tokenStatusMsg_to_string(tokenStatusMsg);
